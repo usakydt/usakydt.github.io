@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<!-- ============ 1) HEAD: ziyaretçinin görmediği ayarlar ============ -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yabancı Diller Topluluğu</title>
+<meta name="claude:search" content="Uşak Üniversitesi Yabancı Diller Topluluğu için link sayfası (link in bio, Linktree benzeri). Ziyaretçi WhatsApp grubuna, Instagram ve TikTok sayfalarına geçer. Gece sahnesi: ışıklı taş köprüde dans edenler ve DJ. Disko topuna dokununca müzik çalar.">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+
+<!-- ============ 2) STYLE (CSS): görünüm ============ -->
+<style>
+/* Renkler tek yerde. Birini değiştirirsen sayfanın her yerinde değişir. */
+:root {
+  color-scheme: dark;
+  --lacivert: #0c1b33;
+  --mavi: #3f74b5;
+  --acik: #f4f6f8;
+  --kirmizi: #b3282d;   /* Uşak halısı kırmızısı */
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: #0a1730;
+  color: white;
+  font: 17px/1.4 Outfit, "Segoe UI", sans-serif;
+}
+
+/* Arkadaki çizim: ekranı tamamen kaplar, kaydırınca yerinde durur */
+.sahne { position: fixed; inset: 0; width: 100%; height: 100%; }
+
+/* Ortadaki sütun */
+main {
+  position: relative;
+  width: min(440px, 100% - 32px);
+  margin: 0 auto;
+  padding: 32px 0;
+  text-align: center;
+}
+.logo { border-radius: 50%; box-shadow: 0 0 0 3px white; width: 104px; height: 104px; display: block; margin: 0 auto 14px; }
+h1 { margin: 0; font-size: 34px; line-height: 1.05; font-weight: 800; text-wrap: balance; }
+p  { margin: 8px 0 22px; font-size: 18px; }
+
+/* Butonların dizilişi: iki sütun. Buton sayısı tekse ilk buton (WhatsApp)
+   tam satırı kaplar, çiftse hepsi eşit olur. Kendiliğinden ayarlanır. */
+nav { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 28px; }
+.buton:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+
+/* Butonlar */
+.buton {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 70px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--acik);
+  color: var(--lacivert);
+  text-align: left;
+  text-decoration: none;
+  transition: transform .15s;
+}
+.buton.ana { background: var(--kirmizi); color: white; }
+.buton:hover { transform: translateY(-3px); }
+.buton:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+.buton svg { width: 32px; height: 32px; flex: none; }
+.buton b { display: block; font-size: 19px; font-weight: 600; line-height: 1.2; }
+.buton small { display: block; font-size: 15px; line-height: 1.25; }
+
+/* Alçak ekranlarda (küçük telefon, dizüstü) içerik sıkışır ki köprü görünsün */
+@media (max-height: 780px) {
+  main { padding-top: 18px; }
+  .logo { width: 72px; height: 72px; margin-bottom: 10px; }
+  h1 { font-size: 28px; }
+  p { margin: 4px 0 0; }
+  nav { margin-top: 18px; gap: 10px; }
+  .buton { min-height: 62px; padding-block: 8px; }
+}
+@media (min-width: 700px) and (max-height: 860px) {
+  /* Geniş ama alçak ekranda bütün butonlar yan yana */
+  main { width: min(760px, 100% - 32px); }
+  nav { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .buton:first-child:nth-last-child(odd) { grid-column: auto; }
+}
+
+/* Dans: müzik kapalıyken yavaş, açılınca ritme uyar (118 vuruş/dakika) */
+:root { --vurus: 1.5s; }
+.muzik { --vurus: .508s; }
+.dans { animation: dans var(--vurus) ease-in-out infinite alternate; }
+.ters { animation-direction: alternate-reverse; }
+@keyframes dans { from { transform: rotate(-5deg); } 50% { transform: translateY(-6px); } to { transform: rotate(5deg); } }
+.ampul { animation: ampul 2s ease-in-out infinite alternate; }
+.ampul.ters { animation-direction: alternate-reverse; }
+@keyframes ampul { from { opacity: .45; } }
+
+/* Disko topunun ışık benekleri: müzik açılınca belirir */
+.benek { opacity: .16; transition: opacity .8s; }
+.muzik .benek { opacity: .6; }
+.muzik .benek g { animation: gez 7s ease-in-out infinite alternate; }
+@keyframes gez { from { transform: translateX(-50px); } to { transform: translate(60px, 24px); } }
+
+/* Disko topu aslında bir butondur */
+.top {
+  position: absolute; z-index: 1; top: 0; right: max(16px, calc(50% - 480px));
+  width: 124px; padding: 0; border: 0; background: none; color: white;
+  font: 600 15px Outfit, "Segoe UI", sans-serif; cursor: pointer;
+}
+.top svg { display: block; width: 100%; }
+.top:focus-visible { outline: 3px solid white; border-radius: 12px; }
+.muzik .kareler { animation: don 1s linear infinite; }
+@keyframes don { to { stroke-dashoffset: -26; } }
+
+/* Geniş ekranda konuşma balonları köprünün iki yanına açılır */
+.sol { transform: translate(-172px, 34px); }
+.sag { transform: translate(172px, 34px); }
+@media (max-width: 760px) {
+  .sol, .sag { transform: none; }
+  .top { width: 68px; font-size: 13px; }
+  .logo { width: 88px; height: 88px; }
+  h1 { font-size: 32px; }
+  nav { margin-top: 24px; }
+  .buton { gap: 9px; padding-inline: 12px; }
+  .buton svg { width: 26px; height: 26px; }
+  .buton b { font-size: 18px; }
+}
+@media (max-width: 760px) and (max-height: 780px) {
+  .logo { width: 72px; height: 72px; }
+  h1 { font-size: 28px; }
+  nav { margin-top: 18px; }
+}
+
+/* Gerçek telefonda tarayıcı çubukları ekranı kısaltır: balonlar biraz büyür ki yazı okunsun */
+@media (max-width: 760px) and (max-height: 780px) and (min-aspect-ratio: 1/2) {
+  .sol { transform: translate(706px, 585px) scale(1.2) translate(-706px, -585px); }
+  .sag { transform: translate(894px, 585px) scale(1.2) translate(-894px, -585px); }
+}
+/* Çok kısa telefon: üst kısım küçülür, balonlara yer kalır */
+@media (max-width: 760px) and (max-height: 610px) {
+  main { padding-top: 10px; }
+  .logo { width: 54px; height: 54px; margin-bottom: 6px; }
+  h1 { font-size: 24px; }
+  p { font-size: 16px; margin-top: 2px; }
+  nav { margin-top: 12px; gap: 8px; }
+  .buton { min-height: 52px; padding-block: 4px; }
+  .top { width: 60px; line-height: 1.1; }
+  .top svg { width: 42px; margin: 0 auto; }
+}
+/* Cihazında hareketi kapatmış olanlara saygı */
+@media (prefers-reduced-motion: reduce) { .dans, .ampul, .muzik .benek g, .muzik .kareler { animation: none; } .buton { transition: none; } }
+</style>
+</head>
+
+<!-- ============ 3) BODY (HTML): ziyaretçinin gördüğü içerik ============ -->
+<body>
+
+<!-- Arka plan çizimi. Resim dosyası değil, SVG: koordinatlarla tarif edilmiş şekiller. -->
+<svg class="sahne" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="gok" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#081329"/><stop offset=".42" stop-color="#173563"/><stop offset=".62" stop-color="#4a6ba0"/><stop offset=".74" stop-color="#f0a27c"/></linearGradient>
+    <linearGradient id="su" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2d5a94"/><stop offset="1" stop-color="#0d2145"/></linearGradient>
+    <linearGradient id="tas" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#e9b98a"/><stop offset=".5" stop-color="#ffdcab"/><stop offset="1" stop-color="#c98d62"/></linearGradient>
+    <!-- İnsanlar: 4 duruş. Renkler --ten, --sac, --alt ve color ile dışarıdan verilir. Ayaklar 0,0 noktasında. -->
+    <g id="k1" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-4-42-9-20-7 0M4-42 10-22 8 0" stroke="var(--alt)" stroke-width="9"/>
+      <path d="M-22-88-16-107M22-86 21-107" stroke="var(--ten)" stroke-width="6"/><path d="M-9-69-22-88M9-69 22-86" stroke="currentColor" stroke-width="7.500"/>
+      <path d="M-12-70Q0-78 12-70L8-38H-8Z" fill="currentColor"/><circle cy="-87" r="9.500" fill="var(--ten)"/><path d="M-10-86a10 10 0 0 1 20 0q-9-1-12-6-2 5-8 6Z" fill="var(--sac)"/>
+    </g>
+    <g id="k2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-4-42-7 0M4-42 9 0" stroke="var(--alt)" stroke-width="9"/>
+      <path d="M-22-57-11-46M23-80 28-100" stroke="var(--ten)" stroke-width="6"/><path d="M-9-69-22-57M9-69 23-80" stroke="currentColor" stroke-width="7.500"/>
+      <path d="M-12-70Q0-78 12-70L8-38H-8Z" fill="currentColor"/><circle cy="-87" r="9.500" fill="var(--ten)"/><path d="M-10-84a10 10 0 0 1 20-3q-12 0-16-4 0 5-4 7Z" fill="var(--sac)"/>
+    </g>
+    <g id="k3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-11-88C-14-74-15-66-12-60H12C15-66 14-74 11-88Z" fill="var(--sac)"/>
+      <path d="M-6-22-8 0M6-22 9 0M-23-76-33-64M23-76 32-92" stroke="var(--ten)" stroke-width="6"/><path d="M-8-69-23-76M8-69 23-76" stroke="currentColor" stroke-width="7"/>
+      <path d="M-10-70Q0-77 10-70L7-52 21-20Q0-14-21-20L-7-52Z" fill="currentColor"/><circle cy="-87" r="9.500" fill="var(--ten)"/><path d="M-11-84a11 11 0 0 1 22 0q-8-2-11-8-3 6-11 8Z" fill="var(--sac)"/>
+    </g>
+    <g id="k4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-4-42-8 0M4-42 17-22 21 0" stroke="var(--alt)" stroke-width="9"/>
+      <path d="M22-87 34-104M-20-55-25-43" stroke="var(--ten)" stroke-width="6"/><path d="M9-69 22-87M-9-69-20-55" stroke="currentColor" stroke-width="7.500"/>
+      <path d="M-12-70Q0-78 12-70L8-38H-8Z" fill="currentColor"/><circle cy="-87" r="9.500" fill="var(--ten)"/><circle cx="0" cy="-99" r="5" fill="var(--sac)"/><path d="M-10-86a10 10 0 0 1 20 0q-10-4-20 0Z" fill="var(--sac)"/>
+    </g>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#gok)"/>
+  <!-- Yıldızlar ve ay -->
+  <path d="M120 180h0M340 120h0M90 420h0M420 290h0M510 70h0M560 380h0M700 40h0M1090 330h0M1150 90h0M1240 250h0M1330 390h0M1420 140h0M1500 310h0M1560 60h0M480 470h0M620 210h0M990 190h0M180 520h0M1540 480h0" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+  <path d="M250 300a62 62 0 1 0 62 84 50 50 0 1 1-62-84Z" fill="#fff3d6"/>
+
+  <!-- Dağlar: uzaktakiler daha soluk -->
+  <path d="M0 690C150 590 260 560 400 640S640 560 800 650s260-110 420-50 260 10 380-60v460H0Z" fill="#38598c"/>
+  <path d="M0 760C120 660 250 670 380 720s240-60 420 20 300-110 460-60 240-10 340 0v320H0Z" fill="#294876"/>
+  <path d="M0 800c140-60 300-70 460-20s240 10 340 40 240-60 400-50 280-50 400-20v250H0Z" fill="#1e3a64"/>
+
+  <!-- Şelale ve dere -->
+  <path d="M755 800h90l12 140H743Z" fill="#7fb0dc"/>
+  <path d="M772 806v126M796 804v130M822 806v124" stroke="#d5ebfa" stroke-width="7" stroke-linecap="round"/>
+  <path d="M600 925h400l80 75H520Z" fill="url(#su)"/>
+  <g stroke="#e6f3fb" stroke-width="4" stroke-linecap="round"><path d="M735 938h130M700 962h60M850 966h70M770 984h70"/></g>
+
+  <!-- Kayalıklar -->
+  <path d="M0 830c160-50 330-40 480-40 90 0 130-24 190-20l22 60-24 50 20 60-60 60H0Z" fill="#152d53"/>
+  <path d="M1600 820c-180-50-330-24-480-30-90 0-130-24-190-20l-22 60 24 50-20 60 60 60h628Z" fill="#11274a"/>
+  <path d="M670 770l22 60-24 50 20 60-60 60h-60l44-70-22-60 30-50-16-46Z" fill="#0f2343"/>
+  <path d="M930 770l-22 60 24 50-20 60 60 60h50l-40-70 20-60-30-50 20-46Z" fill="#0c1e3b"/>
+
+  <!-- Işıkların ipi, direkleri ve ampulleri -->
+  <path d="M580 790V588M1020 790V588" stroke="#060f20" stroke-width="6"/>
+  <path d="M580 590Q800 634 1020 590M580 590Q480 700 350 780M1020 590Q1120 700 1260 770" fill="none" stroke="#060f20" stroke-width="2.500"/>
+  <g fill="none" stroke-linecap="round" stroke-width="12">
+    <path class="ampul" stroke="#ffd98a" stroke-dasharray="0 56" d="M594 599Q800 640 1006 599M572 606Q476 706 352 786M1028 606Q1124 706 1258 776"/>
+    <path class="ampul ters" stroke="#ffb45e" stroke-dasharray="0 56" stroke-dashoffset="-28" d="M594 599Q800 640 1006 599M572 606Q476 706 352 786M1028 606Q1124 706 1258 776"/>
+  </g>
+
+  <!-- Dans edenler: duruş, yer ve renk. Bir satırı silersen o kişi gider. -->
+    <g transform="translate(600 778)"><g class="dans"><use href="#k1" color="#f2b632" style="--ten:#e8b48c;--sac:#2a1a14;--alt:#e9edf3"/></g></g>
+    <g transform="translate(648 767)"><g class="dans ters"><use href="#k3" color="#e2474c" style="--ten:#c98d63;--sac:#17100d;--alt:#0c1b33"/></g></g>
+    <g transform="translate(697 751)"><g class="dans"><use href="#k4" color="#5fa8e6" style="--ten:#f0c6a0;--sac:#6b3a1e;--alt:#f4f6f8"/></g></g>
+    <g transform="translate(745 737)"><g class="dans ters"><use href="#k2" color="#f4f6f8" style="--ten:#9a6240;--sac:#120c0a;--alt:#b3282d"/></g></g>
+    <g transform="translate(857 737) scale(-1 1)"><g class="dans"><use href="#k3" color="#f2b632" style="--ten:#f0c6a0;--sac:#8a4b22;--alt:#0c1b33"/></g></g>
+    <g transform="translate(905 751)"><g class="dans ters"><use href="#k1" color="#e2474c" style="--ten:#c98d63;--sac:#17100d;--alt:#f4f6f8"/></g></g>
+    <g transform="translate(953 767) scale(-1 1)"><g class="dans"><use href="#k4" color="#f4f6f8" style="--ten:#e8b48c;--sac:#2a1a14;--alt:#5fa8e6"/></g></g>
+    <g transform="translate(1000 778) scale(-1 1)"><g class="dans ters"><use href="#k2" color="#5fa8e6" style="--ten:#e8b48c;--sac:#6b3a1e;--alt:#e9edf3"/></g></g>
+  <!-- DJ ve masası -->
+    <g transform="translate(800 728)"><g class="dans"><use href="#k4" color="#b3282d" style="--ten:#e8b48c;--sac:#120c0a;--alt:#0c1b33"/></g></g>
+  <path d="M768 680h64v48h-64Z" fill="#060f20"/><path d="M768 680h64" stroke="#ffd98a" stroke-width="4"/><circle cx="785" cy="703" r="10" fill="#e9edf3"/><circle cx="815" cy="703" r="10" fill="#e9edf3"/><circle cx="785" cy="703" r="3.500" fill="#b3282d"/><circle cx="815" cy="703" r="3.500" fill="#3f74b5"/>
+
+  <!-- Taş köprü -->
+  <path fill-rule="evenodd" d="M570 776C670 762 735 722 800 722s130 40 230 54v44h-98v60h-22a110 110 0 0 0-220 0h-22v-60h-98Z" fill="url(#tas)"/>
+  <path d="M690 880a110 110 0 0 1 220 0" fill="none" stroke="#a88f6c" stroke-width="16" stroke-dasharray="15 3"/>
+  <path d="M570 776C670 762 735 722 800 722s130 40 230 54" fill="none" stroke="#fffaf0" stroke-width="9"/>
+  <g stroke="#b9a27f" stroke-width="2.5" stroke-linecap="round"><path d="M600 795h30M645 806h26M618 811h18M676 782h26M898 782h28M940 800h30M985 797h24M960 812h20M715 762h22M862 760h24"/></g>
+
+  <!-- Köprüden sarkan Uşak halısı -->
+  <g transform="translate(776 722)">
+    <path d="M0 0h48v62H0Z" fill="#b3282d"/><path d="M5 5h38v52H5Z" fill="none" stroke="#f3e8d3" stroke-width="2.5"/>
+    <path d="M24 12l6 11 9 8-9 8-6 11-6-11-9-8 9-8Z" fill="#0c1b33" stroke="#f3e8d3" stroke-width="2"/>
+    <path d="M3 62v6M10 62v6M17 62v6M24 62v6M31 62v6M38 62v6M45 62v6" stroke="#f3e8d3" stroke-width="2"/>
+  </g>
+
+  <!-- Öndeki koyu yamaçlar ve ağaçlar -->
+  <path d="M0 880c170-30 340 0 470 50 60 24 90 50 110 70H0Z" fill="#060f20"/>
+  <path d="M1600 870c-180-20-330 10-460 60-60 24-90 50-110 70h570Z" fill="#060f20"/>
+  <g fill="#060f20"><path d="M150 890c-34-60-14-120 0-150 14 30 34 90 0 150ZM215 895c-26-46-12-92 0-116 12 24 26 70 0 116ZM350 915c-28-50-12-100 0-126 12 26 28 76 0 126ZM1260 905c-28-50-12-100 0-126 12 26 28 76 0 126ZM1400 885c-34-62-14-124 0-154 14 30 34 92 0 154ZM1470 885c-24-44-10-86 0-108 10 22 24 64 0 108Z"/></g>
+
+  <!-- Ampullerin sudaki yansıması -->
+  <path d="M690 950v26M742 960v30M800 948v34M856 960v30M908 950v26" stroke="#ffd98a" stroke-width="7" stroke-linecap="round" opacity=".6"/>
+
+  <!-- Disko topunun ışık benekleri -->
+  <g class="benek"><g>
+    <g fill="#ffd98a"><circle cx="210" cy="620" r="15"/><circle cx="470" cy="800" r="12"/><circle cx="1150" cy="840" r="14"/><circle cx="1390" cy="650" r="16"/><circle cx="640" cy="860" r="9"/></g>
+    <g fill="#ff7f83"><circle cx="330" cy="720" r="12"/><circle cx="1240" cy="700" r="13"/><circle cx="1500" cy="800" r="15"/><circle cx="960" cy="850" r="10"/><circle cx="100" cy="780" r="14"/></g>
+    <g fill="#9fd4ff"><circle cx="410" cy="640" r="10"/><circle cx="250" cy="850" r="14"/><circle cx="1080" cy="720" r="10"/><circle cx="1330" cy="830" r="12"/><circle cx="1470" cy="600" r="10"/></g>
+  </g></g>
+
+  <!-- Konuşma balonları -->
+  <g font-size="20" font-weight="600" text-anchor="middle" fill="#0c1b33" lang="en">
+    <g class="sol"><path fill="#fff" d="M594 526h120a16 16 0 0 1 16 16v20a16 16 0 0 1-14 16l4 17-28-17H594a16 16 0 0 1-16-16v-20a16 16 0 0 1 16-16Z"/><text x="654" y="547">New here?</text><text x="654" y="569">Join us!</text></g>
+    <g class="sag"><path fill="#fff" d="M1006 526H886a16 16 0 0 0-16 16v20a16 16 0 0 0 14 16l-4 17 28-17h98a16 16 0 0 0 16-16v-20a16 16 0 0 0-16-16Z"/><text x="946" y="547">Come dance</text><text x="946" y="569">with us!</text></g>
+  </g>
+</svg>
+
+<!-- SÜRPRİZ: dokununca parti başlar -->
+<button class="top" type="button" aria-pressed="false">
+  <svg viewBox="0 0 124 150" aria-hidden="true">
+    <defs><clipPath id="yuvarlak"><circle cx="62" cy="92" r="52"/></clipPath><linearGradient id="gumus" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#a9c4e2"/><stop offset="1" stop-color="#3f5f8c"/></linearGradient></defs>
+    <path d="M62 0v40" stroke="#c9d6e6" stroke-width="3"/><rect x="54" y="33" width="16" height="10" rx="3" fill="#c9d6e6"/>
+    <circle cx="62" cy="92" r="52" fill="url(#gumus)"/>
+    <g clip-path="url(#yuvarlak)" fill="none">
+      <g class="kareler" stroke-width="13" stroke-dasharray="13 39"><path d="M-40 60h210" stroke="#ff9a9d"/><path d="M-14 76h210" stroke="#fff"/><path d="M-34 92h210" stroke="#ffd98a"/><path d="M-8 108h210" stroke="#7fc0f5"/><path d="M-26 124h210" stroke="#fff"/></g>
+      <path d="M10 52h104M10 68h104M10 84h104M10 100h104M10 116h104M10 132h104M62 40v104M44 40q-20 52 0 104M80 40q20 52 0 104M27 40q-32 52 0 104M97 40q32 52 0 104" stroke="#24446f" stroke-width="2"/>
+    </g>
+  </svg>
+  <span>Müziği aç</span>
+</button>
+
+<main>
+  <!-- LOGO: topluluk logosundan esinle çizildi -->
+  <svg class="logo" viewBox="0 0 120 120" role="img" aria-label="Yabancı Diller Topluluğu logosu">
+    <defs><path id="yay" d="M14.5 66A46 46 0 1 1 105.500 66"/></defs>
+    <circle cx="60" cy="60" r="60" fill="#0c1b33"/><circle cx="60" cy="60" r="42" fill="#e8e9eb"/>
+    <text fill="#fff" font-size="10.500" font-weight="600" text-anchor="middle"><textPath href="#yay" startOffset="50%" textLength="150">YABANCI DİLLER TOPLULUĞU</textPath></text>
+    <g fill="none" stroke="#14365f" stroke-width="4.500"><path d="M50 27l10 15 10-15M60 42v45M60 60H50a13.500 13.500 0 0 0 0 27h10M56 60h28M73 60v27"/></g>
+    <text x="50" y="78" font-size="12" font-weight="600" text-anchor="middle" fill="#3f74b5">文</text>
+  </svg>
+
+  <h1>Yabancı Diller Topluluğu</h1>
+  <p>Uşak Üniversitesi</p>
+
+  <nav aria-label="Bağlantılar">
+  <!-- BUTONLAR: her <a> ... </a> bloğu bir butondur.
+       href = gidilecek adres, <b> = büyük yazı, <small> = küçük yazı -->
+  <a class="buton ana" href="https://chat.whatsapp.com/BeOvCIKMNDvHymQDzIzFhE" target="_blank" rel="noopener">
+    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linejoin="round" aria-hidden="true"><path d="M4 28l1.800-6.400A12 12 0 1 1 10.400 26.200Z"/><path d="M11.500 10.500c-1.500 4 5.500 11.500 10 10l.8-2.700-3.300-1.600-1.500 1.500c-1.500-.7-2.700-2-3.300-3.300l1.400-1.500-1.500-3.200Z" fill="currentColor" stroke="none"/></svg>
+    <span><b>WhatsApp</b><small>Gruba katıl</small></span>
+  </a>
+
+  <a class="buton" href="https://www.instagram.com/usak.ydt/" target="_blank" rel="noopener">
+    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.500" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="7"/><circle cx="16" cy="16" r="5.500"/><circle cx="23" cy="9" r="1.500" fill="currentColor" stroke="none"/></svg>
+    <span><b>Instagram</b><small>@usak.ydt</small></span>
+  </a>
+
+  <!-- TİKTOK: href içine hesabın adresini, <small> içine kullanıcı adını yaz -->
+  <a class="buton" href="https://www.tiktok.com/@ydt.usak" target="_blank" rel="noopener">
+    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linejoin="round" aria-hidden="true"><path d="M18 4v17.500a5.500 5.500 0 1 1-5.500-5.500M18 4c.5 4.500 3.500 7.500 8 8"/></svg>
+    <span><b>TikTok</b><small>@ydt.usak</small></span>
+  </a>
+
+  <!-- YENİ BUTON KALIBI: aşağıdaki bloğu kopyala, bu açıklamanın ALTINA yapıştır, üç yeri doldur.
+  <a class="buton" href="ADRES" target="_blank" rel="noopener">
+    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" aria-hidden="true"><path d="M13 19l6-6M14 9l3-3a6.400 6.400 0 0 1 9 9l-3 3M18 23l-3 3a6.400 6.400 0 0 1-9-9l3-3"/></svg>
+    <span><b>BÜYÜK YAZI</b><small>küçük yazı</small></span>
+  </a>
+  -->
+  </nav>
+</main>
+
+<!-- ============ 4) SCRIPT (JavaScript): davranış ============ -->
+<script>
+{
+  // Müzik bir ses dosyası değil: tarayıcı notaları o anda kendisi üretir (Web Audio).
+  const top = document.querySelector(".top");
+  const VURUS = 60 / 118;                       // bir vuruş kaç saniye
+  const BAS = [55, 43.65, 65.41, 49];           // la, fa, do, sol (frekans)
+  let ses, cikis, hisirti, saat, sonraki, adim;
+
+  // Tek bir nota: ne zaman, hangi frekans, dalga türü, güç, süre, bitiş frekansı
+  function nota(an, frekans, tur, guc, sure, bitis = frekans) {
+    const o = ses.createOscillator(), g = ses.createGain();
+    o.type = tur;
+    o.frequency.setValueAtTime(frekans, an);
+    o.frequency.exponentialRampToValueAtTime(bitis, an + sure);
+    g.gain.setValueAtTime(guc, an);
+    g.gain.exponentialRampToValueAtTime(.001, an + sure);
+    o.connect(g).connect(cikis);
+    o.start(an); o.stop(an + sure);
+  }
+  function zil(an) {
+    const k = ses.createBufferSource(), f = ses.createBiquadFilter(), g = ses.createGain();
+    k.buffer = hisirti; f.type = "highpass"; f.frequency.value = 7000;
+    g.gain.setValueAtTime(.12, an);
+    g.gain.exponentialRampToValueAtTime(.001, an + .06);
+    k.connect(f).connect(g).connect(cikis);
+    k.start(an); k.stop(an + .07);
+  }
+  // Her adım yarım vuruş: tek adımda davul, çift adımda zil ve akor
+  function cal() {
+    while (sonraki < ses.currentTime + .15) {
+      const kok = BAS[Math.floor(adim / 8) % 4];
+      if (adim % 2 === 0) nota(sonraki, 150, "sine", .8, .22, 45);
+      else {
+        zil(sonraki);
+        const uclu = kok === 55 ? 1.189 : 1.26;   // la minör, diğerleri majör
+        for (const oran of [1, uclu, 1.498]) nota(sonraki, kok * 8 * oran, "triangle", .1, .2);
+      }
+      nota(sonraki, kok * (adim % 4 === 3 ? 2 : 1), "sawtooth", .13, .2);
+      sonraki += VURUS / 2;
+      adim++;
+    }
+  }
+  function ac() {
+    if (!ses) {
+      ses = new AudioContext();
+      cikis = ses.createGain(); cikis.gain.value = .45; cikis.connect(ses.destination);
+      hisirti = ses.createBuffer(1, ses.sampleRate * .1, ses.sampleRate);
+      const v = hisirti.getChannelData(0);
+      for (let i = 0; i < v.length; i++) v[i] = Math.random() * 2 - 1;
+    }
+    ses.resume().catch(() => {});
+    sonraki = ses.currentTime + .05; adim = 0;
+    saat = setInterval(cal, 50);
+    goster(true);
+  }
+  function kapat() {
+    clearInterval(saat);
+    ses?.suspend();
+    goster(false);
+  }
+  function goster(acik) {
+    document.documentElement.classList.toggle("muzik", acik);
+    top.setAttribute("aria-pressed", acik);
+    top.querySelector("span").textContent = acik ? "Kapat" : "Müziği aç";
+  }
+  top.addEventListener("click", () => document.documentElement.classList.contains("muzik") ? kapat() : ac());
+  // Sayfadan ayrılınca müzik susar
+  document.addEventListener("visibilitychange", () => { if (document.hidden) kapat(); });
+}
+</script>
+
+</body>
+</html>
